@@ -1,0 +1,106 @@
+aws_region = "us-east-1"
+
+project_name = "Cloud"
+
+enable_network     = true
+enable_nat_gateway = true
+enable_compute     = false
+enable_alb         = true
+enable_autoscaling = true
+create_db          = true
+enable_monitoring  = true
+enable_backup      = true
+
+notification_email                          = "tu-correo@example.com"
+cloudwatch_log_retention_days               = 14
+cloudwatch_ec2_cpu_alarm_threshold          = 70
+cloudwatch_ec2_memory_alarm_threshold       = 70
+cloudwatch_rds_cpu_alarm_threshold          = 70
+cloudwatch_rds_free_storage_threshold_bytes = 10737418240
+backup_retention_days                       = 7
+backup_schedule_expression                  = "cron(0 5 * * ? *)"
+
+backup_service_role_arn     = ""
+enable_backup_selections    = true
+enable_ec2_backup_selection = true
+
+ecr_repository_name = "tienda-tech"
+
+key_name             = "my-key"
+pem_private_key_path = "my-key.pem"
+
+ec2_instance_profile_name = "LabInstanceProfile"
+
+vpc_cidr = "10.0.0.0/16"
+
+subnets_config = {
+  "public-a"      = { az = "us-east-1a", net_num = 1, public = true, tier = "public" }
+  "public-b"      = { az = "us-east-1b", net_num = 2, public = true, tier = "public" }
+  "private-app-a" = { az = "us-east-1a", net_num = 3, public = false, tier = "app" }
+  "private-app-b" = { az = "us-east-1b", net_num = 4, public = false, tier = "app" }
+  "private-db-a"  = { az = "us-east-1a", net_num = 5, public = false, tier = "db" }
+  "private-db-b"  = { az = "us-east-1b", net_num = 6, public = false, tier = "db" }
+}
+
+ami_config = {
+  most_recent = true
+  owners      = ["099720109477"]
+  filters = [
+    {
+      name   = "name"
+      values = ["ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-*"]
+    }
+  ]
+}
+
+alb_config = {
+  name                = "cloud-app-alb"
+  internal            = false
+  listener_port       = 80
+  target_port         = 80
+  protocol            = "HTTP"
+  target_protocol     = "HTTP"
+  health_check_path   = "/api/health"
+  https_listener_port = 443
+  certificate_arn     = ""
+}
+
+autoscaling_config = {
+  min_size                  = 2
+  max_size                  = 3
+  desired_capacity          = 2
+  instance_type             = "t3.small"
+  health_check_type         = "ELB"
+  health_check_grace_period = 300
+  cpu_target_value          = 70
+}
+
+launch_template_config = {
+  name_prefix                          = "app-lt"
+  associate_public_ip_address          = false
+  monitoring                           = true
+  ebs_optimized                        = true
+  instance_initiated_shutdown_behavior = "terminate"
+  root_volume_size                     = 50
+  root_volume_type                     = "gp3"
+  root_volume_encrypted                = true
+  tags = {
+    Environment = "development"
+    Application = "web-app"
+  }
+}
+
+db_config = {
+  engine                  = "mysql"
+  engine_version          = "8.0"
+  instance_class          = "db.t4g.small"
+  db_name                 = "tienda_tecnologica"
+  username                = "admin"
+  password                = "CAMBIAR_PASSWORD"
+  storage                 = 50
+  storage_type            = "gp3"
+  storage_encrypted       = true
+  multi_az                = true
+  backup_retention_period = 7
+  backup_window           = "04:00-05:00"
+}
